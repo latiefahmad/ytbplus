@@ -1,6 +1,6 @@
 // The releases the page offers. Versions and asset names come from the
 // workflow, so the download links point at files that really exist.
-export const version = "1.2.0";
+export const version = "1.3.0";
 export const repo = "https://github.com/latiefahmad/ytbplus";
 export const releases = `${repo}/releases`;
 
@@ -82,6 +82,18 @@ export const platforms: Platform[] = [
 export type Change = { kind: "Added" | "Changed" | "Fixed" | "Removed"; items: string[] };
 
 export const changelog: { version: string; date: string; changes: Change[] }[] = [
+  {
+    version: "1.3.0",
+    date: "30 November 2026",
+    changes: [
+      {
+        kind: "Added",
+        items: [
+          "Keep podcast episodes out of your music. Settings has a Podcasts card with a Skip podcast episodes switch. With it on, ytbplus hides episodes from search, recommendations and autoplay, and skips them in a music queue. A show you open yourself still lists its episodes and plays them as usual.",
+        ],
+      },
+    ],
+  },
   {
     version: "1.2.0",
     date: "27 November 2026",

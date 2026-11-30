@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
 ### Added
 
 - **Keep podcast episodes out of your music.** Settings has a Podcasts card with a Skip podcast episodes switch. With it on, ytbplus hides episodes from search, recommendations and autoplay, and skips them in a music queue. A show you open yourself still lists its episodes and plays them as usual.
