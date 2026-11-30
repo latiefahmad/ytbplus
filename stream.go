@@ -172,7 +172,7 @@ func (a *app) following() (int, youtube.MusicItem, bool) {
 // every poll and after anything that can change what follows.
 func (a *app) syncPreload() {
 	_, next, ok := a.following()
-	if ok && (a.settings.ExcludeAIGenerated && isMusicTrack(next) && a.aiDisclosure(next) != youtube.AINone || a.artistBlocks(next)) {
+	if ok && (a.settings.ExcludeAIGenerated && isMusicTrack(next) && a.aiDisclosure(next) != youtube.AINone || a.artistBlocks(next) || a.podcastPlaybackExcludes(next)) {
 		// Nothing is eligible to preload yet. Still run the cleanup below:
 		// the held audio may belong to a track the filter just removed.
 		ok = false
@@ -384,7 +384,7 @@ func (a *app) warmNext() {
 	if !ok {
 		return
 	}
-	if a.settings.ExcludeAIGenerated && isMusicTrack(next) && a.aiDisclosure(next) != youtube.AINone || a.artistBlocks(next) {
+	if a.settings.ExcludeAIGenerated && isMusicTrack(next) && a.aiDisclosure(next) != youtube.AINone || a.artistBlocks(next) || a.podcastPlaybackExcludes(next) {
 		return
 	}
 	// In repeat-track mode following is the current track, whose audio is

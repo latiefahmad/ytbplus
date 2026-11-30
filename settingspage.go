@@ -65,6 +65,7 @@ var settingsRows = []settingsRow{
 	{key: "crossfade", search: "crossfade fade transition gap between tracks songs seconds", card: (*app).crossfadeCard},
 	{key: "blocked", search: "block blocked artists hide skip mute unblock songs", card: (*app).blockedArtistsCard},
 	{key: "ai", search: "ai artificial intelligence generated exclude skip filter songs", card: (*app).aiFilterCard},
+	{key: "podcasts", search: "podcast podcasts episode episodes podcast episode podcast episodes show shows exclude skip hide filter", card: (*app).podcastFilterCard},
 
 	{key: "h-system", heading: "System"},
 	{key: "desktop", search: "desktop linux notifications discord rich presence activity status tray icon wordmark glyph low key subtle notch macbook lyrics", card: (*app).desktopCard},

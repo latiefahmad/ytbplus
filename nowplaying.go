@@ -151,7 +151,11 @@ func (a *app) loadRelated() {
 		case len(result.Items) == 0:
 			r.err = none
 		default:
-			r.items = result.Items
+			r.items = a.playableItems(result.Items)
+			if len(r.items) == 0 {
+				r.err = none
+				return
+			}
 			for _, item := range r.items {
 				if item.IsTrack() {
 					r.tracks = append(r.tracks, item)

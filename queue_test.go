@@ -315,7 +315,7 @@ func TestAppendGeneratedKeepsChosenVideoWhenAudioVersionIsRecommended(t *testing
 	}
 }
 
-func TestDroppingMarkedAITracksKeepsTheQueueConsistent(t *testing.T) {
+func TestDroppingExcludedTracksKeepsTheQueueConsistent(t *testing.T) {
 	chosen := []youtube.MusicItem{
 		{VideoID: "a", Title: "A"},
 		{VideoID: "b", Title: "B"},
@@ -329,7 +329,7 @@ func TestDroppingMarkedAITracksKeepsTheQueueConsistent(t *testing.T) {
 	})
 	q.playNext = "chosen-ai"
 
-	removed := q.dropMarkedAI(func(item youtube.MusicItem) bool {
+	removed := q.dropExcluded(func(item youtube.MusicItem) bool {
 		return item.AIDisclosure == youtube.AIAlteredOrGenerated
 	})
 	if !removed {

@@ -69,7 +69,7 @@ func (a *app) unblockArtist(id string) {
 // its artist was just blocked.
 func (a *app) blockedArtistsChanged() {
 	a.blockedVersion++
-	a.applyAIFilterChange()
+	a.applyItemFilters()
 	if a.current.VideoID != "" && a.artistBlocks(a.current) {
 		a.skipExcluded(a.current)
 	}

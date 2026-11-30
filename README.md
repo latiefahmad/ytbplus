@@ -64,6 +64,7 @@ Material 3 Expressive, which the official app still isn't.
 - **Search.** Songs, albums, artists and playlists, with filters. Recent
   searches are saved.
 - **Podcasts.** Browse shows, read episode details, pick up where you left off.
+  Turn on Skip podcast episodes in Settings to keep them out of your music.
 - **Every page you expect.** Artist, album and playlist pages, plus song menus
   for play next, start a radio, and copy a link to share.
 

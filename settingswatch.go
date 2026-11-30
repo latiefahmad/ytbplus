@@ -250,6 +250,8 @@ func (a *app) applyReloadedSettings(previous settings.Settings) {
 	case !slices.Equal(s.BlockedArtists, previous.BlockedArtists):
 		a.blockedArtistsChanged()
 	case s.ExcludeAIGenerated != previous.ExcludeAIGenerated:
-		a.applyAIFilterChange()
+		a.applyItemFilters()
+	case s.ExcludePodcastEpisodes != previous.ExcludePodcastEpisodes:
+		a.podcastFilterChanged()
 	}
 }

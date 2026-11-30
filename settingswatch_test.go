@@ -325,6 +325,36 @@ func TestSettingsFileChangesApplyTheAIFilterToTheQueue(t *testing.T) {
 	}
 }
 
+func TestSettingsFileChangesApplyThePodcastFilterToTheQueue(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	a := newTestApp(t)
+	a.saver.Path = path
+	a.settings = settings.Defaults()
+	a.settings.AutoPlay = false
+	writeSettingsFile(t, path, a.settings)
+	a.settingsSeen, _ = os.ReadFile(path)
+
+	current := youtube.MusicItem{VideoID: "current", Title: "Current"}
+	episode := youtube.MusicItem{VideoID: "ep", Title: "Episode", Kind: youtube.KindEpisode}
+	a.queue.replace(current, []youtube.MusicItem{current, episode}, 0, "Album")
+	a.current = current
+
+	next := a.settings
+	next.ExcludePodcastEpisodes = true
+	writeSettingsFile(t, path, next)
+	a.checkSettings()
+
+	if !a.settings.ExcludePodcastEpisodes {
+		t.Fatal("the podcast filter did not reload")
+	}
+	if a.queue.find("ep") >= 0 {
+		t.Error("the future episode survived the filter change")
+	}
+	if a.current.VideoID != "current" {
+		t.Errorf("the track playing changed to %q", a.current.VideoID)
+	}
+}
+
 func writeSettingsFile(t *testing.T, path string, s settings.Settings) {
 	t.Helper()
 	data, err := json.MarshalIndent(s, "", "  ")

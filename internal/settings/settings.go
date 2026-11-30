@@ -53,6 +53,9 @@ type Settings struct {
 	// ExcludeAIGenerated skips songs YouTube marks as altered or generated
 	// with AI. Unlabelled AI music still plays.
 	ExcludeAIGenerated bool `json:"excludeAIGenerated,omitempty"`
+	// ExcludePodcastEpisodes skips podcast episodes in lists, autoplay and
+	// playback. A podcast's own page still shows its episodes.
+	ExcludePodcastEpisodes bool `json:"excludePodcastEpisodes,omitempty"`
 	// BlockedArtists are the artists whose songs never play. Only the first
 	// artist credited on a song counts, so one who only features still plays.
 	BlockedArtists []BlockedArtist `json:"blockedArtists,omitempty"`

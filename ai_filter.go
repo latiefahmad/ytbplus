@@ -93,27 +93,61 @@ func (a *app) aiExcludes(item youtube.MusicItem) bool {
 		a.aiDisclosure(item) == youtube.AIAlteredOrGenerated
 }
 
-// excludesItem applies the user's choice to a track: a song YouTube marks as
-// made with AI, or a song by a blocked artist.
+// excludesItem applies the user's choices to a track: a song YouTube marks as
+// made with AI, a song by a blocked artist, or a podcast episode when the user
+// asked for those to stay out.
 func (a *app) excludesItem(item youtube.MusicItem) bool {
-	return a.aiExcludes(item) || a.artistBlocks(item)
+	return a.aiExcludes(item) || a.artistBlocks(item) || a.podcastExcludes(item)
 }
 
-// filtering reports whether any setting can exclude a song.
+// playbackExcludes applies the choices that stop a track from playing. A
+// podcast's own queue keeps its episodes.
+func (a *app) playbackExcludes(item youtube.MusicItem) bool {
+	return a.aiExcludes(item) || a.artistBlocks(item) || a.podcastPlaybackExcludes(item)
+}
+
+// podcastPlaybackExcludes reports whether the item is an episode the podcast
+// filter keeps out of this queue.
+func (a *app) podcastPlaybackExcludes(item youtube.MusicItem) bool {
+	return a.podcastExcludes(item) && !a.podcastQueue
+}
+
+// mediaExcludes applies the filters that hide an item even from the pages that
+// keep a blocked artist's songs: AI songs and podcast episodes.
+func (a *app) mediaExcludes(item youtube.MusicItem) bool {
+	return a.aiExcludes(item) || a.podcastExcludes(item)
+}
+
+// filtering reports whether any setting can exclude an item.
 func (a *app) filtering() bool {
-	return a.settings.ExcludeAIGenerated || len(a.settings.BlockedArtists) > 0
+	return a.settings.ExcludeAIGenerated || len(a.settings.BlockedArtists) > 0 || a.settings.ExcludePodcastEpisodes
 }
 
-// visibleItems drops tracks whose AI label has already been learned. YT Music's
-// browse and search responses do not carry the label, so this only removes
-// items learned through a player lookup.
+// visibleItems drops the items the lists and suggestions hide: AI songs whose
+// label is known, blocked artists' songs, and podcast episodes when the user
+// asked for those to stay out. Browse and search responses do not carry the AI
+// label, so only labels learned through a player lookup are known here.
 func (a *app) visibleItems(items []youtube.MusicItem) []youtube.MusicItem {
 	if !a.filtering() {
 		return items
 	}
+	return filterItems(items, a.excludesItem)
+}
+
+// playableItems drops the items this queue will not play. A podcast's own
+// queue keeps its episodes.
+func (a *app) playableItems(items []youtube.MusicItem) []youtube.MusicItem {
+	if !a.filtering() {
+		return items
+	}
+	return filterItems(items, a.playbackExcludes)
+}
+
+// filterItems keeps the items exclude accepts.
+func filterItems(items []youtube.MusicItem, exclude func(youtube.MusicItem) bool) []youtube.MusicItem {
 	kept := make([]youtube.MusicItem, 0, len(items))
 	for _, item := range items {
-		if !a.excludesItem(item) {
+		if !exclude(item) {
 			kept = append(kept, item)
 		}
 	}
@@ -148,13 +182,15 @@ func (a *app) setExcludeAIGenerated(enabled bool) {
 	}
 	a.settings.ExcludeAIGenerated = enabled
 	a.saveSettings()
-	a.applyAIFilterChange()
+	a.applyItemFilters()
 }
 
-func (a *app) applyAIFilterChange() {
+// applyItemFilters applies every exclusion the settings now ask for to the
+// queue and the page.
+func (a *app) applyItemFilters() {
 	if a.filtering() {
-		a.queue.dropMarkedAI(a.excludesItem)
-	} else if a.playErr == aiExcludedReason || a.playErr == blockedReason {
+		a.queue.dropExcluded(a.playbackExcludes)
+	} else if a.playErr == aiExcludedReason || a.playErr == blockedReason || a.playErr == podcastExcludedReason {
 		a.playErr, a.rawPlayErr = "", ""
 	}
 	a.page.rowsDirty = true
@@ -162,10 +198,10 @@ func (a *app) applyAIFilterChange() {
 	a.refresh()
 }
 
-// checkAIBeforePlay skips a known AI track, or starts the lookup that must
-// finish before an unknown one can play. It reports whether it took over.
-func (a *app) checkAIBeforePlay(item youtube.MusicItem, startAt time.Duration, changed bool) bool {
-	if a.excludesItem(item) {
+// checkFiltersBeforePlay skips an excluded track, or starts the AI lookup that
+// must finish before an unknown one can play. It reports whether it took over.
+func (a *app) checkFiltersBeforePlay(item youtube.MusicItem, startAt time.Duration, changed bool) bool {
+	if a.playbackExcludes(item) {
 		a.skipExcluded(item)
 		return true
 	}
@@ -205,6 +241,9 @@ func (a *app) excludedReason(item youtube.MusicItem) (reason, notice string) {
 	if a.artistBlocks(item) {
 		return blockedReason, "you blocked this artist"
 	}
+	if a.podcastExcludes(item) {
+		return podcastExcludedReason, "it is a podcast episode"
+	}
 	return aiExcludedReason, "YouTube marks it as made with AI"
 }
 
@@ -234,7 +273,7 @@ func (a *app) skipExcluded(item youtube.MusicItem) {
 			break
 		}
 		candidate := a.queue.moveTo(next)
-		if !a.excludesItem(candidate) {
+		if !a.playbackExcludes(candidate) {
 			a.startTrack(candidate, true)
 			return
 		}

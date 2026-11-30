@@ -28,7 +28,7 @@ This directory is the maintained source for verifying what a ytbplus user can do
 ## Features
 
 - [Browse pages](./browse.md) covers Home, Explore, album, playlist and artist pages, and going back.
-- [Podcasts](./podcast.md) covers opening a show, reading its episodes and resuming an episode.
+- [Podcasts](./podcast.md) covers opening a show, reading its episodes, resuming an episode and keeping episodes out of music.
 - [Search](./search.md) covers the bar, suggestions, results, filters, and the next page.
 - [Playback and queue](./playback-queue.md) covers playing, the queue, repeat, shuffle, seeking, failures, resume, and the mini player.
 - [AI-generated song filter](./ai-generated-filter.md) covers the setting,

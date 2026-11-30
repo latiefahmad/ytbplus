@@ -268,6 +268,13 @@ func (r *route) keepsBlockedSongs() bool {
 	return r.id == routeAlbum || r.id == routePlaylist || r.id == routeArtist
 }
 
+// keepsPodcastEpisodes reports whether the page lists episodes even when the
+// user asked ytbplus to skip podcasts: a show they opened themselves, so it
+// plays as usual.
+func (r *route) keepsPodcastEpisodes() bool {
+	return r.id == routePodcast
+}
+
 // detailRoute is the page that shows an item of a kind, if it has one.
 func detailRoute(kind youtube.TargetKind) (*route, bool) {
 	for i := range routes {

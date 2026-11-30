@@ -218,10 +218,10 @@ func (q *queue) remove(index int) bool {
 	return true
 }
 
-// dropMarkedAI removes future tracks exclude rejects, leaving the track that
+// dropExcluded removes future tracks exclude rejects, leaving the track that
 // plays in place. The queue's boundary and generated-track bookkeeping follow
 // through remove.
-func (q *queue) dropMarkedAI(exclude func(youtube.MusicItem) bool) bool {
+func (q *queue) dropExcluded(exclude func(youtube.MusicItem) bool) bool {
 	removed := false
 	for index := len(q.items) - 1; index > q.index; index-- {
 		if exclude != nil && exclude(q.items[index]) {

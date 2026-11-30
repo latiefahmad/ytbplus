@@ -106,10 +106,11 @@ type rowsKey struct {
 	// aiVersion changes when a track's AI label is learned, so a filter
 	// inside the rows' build function gets a fresh build.
 	aiVersion uint64
-	// excludeAI and blocked are part of the key so cached pages rebuild when
-	// the user changes the setting or blocks an artist.
-	excludeAI bool
-	blocked   uint64
+	// excludeAI, excludePodcasts and blocked are part of the key so cached
+	// pages rebuild when the user changes a setting or blocks an artist.
+	excludeAI       bool
+	excludePodcasts bool
+	blocked         uint64
 	// filter is the playlist search the rows show the matches of.
 	filter string
 	sort   playlistSort
@@ -136,7 +137,8 @@ func (a *app) syncRows() {
 		loading: s.loading, partial: s.partial, err: s.err, offline: s.offline, more: s.more, moreErr: s.moreErr,
 		moreBusy: a.pageMore.busy(), similar: len(s.similar), similarShown: s.similarShown,
 		shelves: shelfShape(s.sections), loose: len(s.items),
-		columns: a.gridColumns(r), aiVersion: a.aiFilter.generation(), excludeAI: a.settings.ExcludeAIGenerated, blocked: a.blockedVersion,
+		columns: a.gridColumns(r), aiVersion: a.aiFilter.generation(), excludeAI: a.settings.ExcludeAIGenerated,
+		excludePodcasts: a.settings.ExcludePodcastEpisodes, blocked: a.blockedVersion,
 	}
 	if r.id == routeSearch {
 		key.submitted, key.top = a.search.submitted, a.search.top
@@ -154,6 +156,11 @@ func (a *app) syncRows() {
 		exclude := a.excludesItem
 		switch {
 		case r.keepsBlockedSongs():
+			// A blocked artist's songs stay, greyed out; AI songs and podcast
+			// episodes still leave the list.
+			exclude = a.mediaExcludes
+		case r.keepsPodcastEpisodes():
+			// A show the user opened keeps its episodes, so it plays as usual.
 			exclude = a.aiExcludes
 		case r.id == routeHistory:
 			// History is the record of what played, not a recommendation.
@@ -381,6 +388,8 @@ func buildRows(rows []row, playable []youtube.MusicItem, r *route, s *pageState,
 		(searching && len(rows) == 2 && rows[0].kind == rowHero && rows[1].shelf == "playlist-sort-header") {
 		title, body := r.empty.title, r.empty.body
 		switch {
+		case hiddenAI && key.excludePodcasts:
+			title, body = "No playable tracks found", "Your filters hide every track here, or the page has nothing else to show."
 		case hiddenAI:
 			title, body = "No non-AI tracks found", "YouTube marked every song here as made with AI, or the page has nothing else to show."
 		case r.id == routeSearch:

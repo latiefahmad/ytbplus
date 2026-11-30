@@ -23,6 +23,9 @@ import (
 type playback struct {
 	current youtube.MusicItem
 	queue   queue
+	// podcastQueue is set when the queue started from an episode the listener
+	// opened, so the rest of that show still plays with the podcast filter on.
+	podcastQueue bool
 	// total is the current track's length, once known.
 	total     time.Duration
 	scrub     float64
@@ -113,9 +116,12 @@ func (a *app) playFrom(item youtube.MusicItem, tracks []youtube.MusicItem, index
 		return
 	}
 	a.clearQueueSelection()
+	// A queue the listener started from an episode is that show's queue, so
+	// its episodes keep playing even when the podcast filter is on.
+	a.podcastQueue = item.IsEpisode()
 	a.queue.replace(item, tracks, index, source)
 	if a.filtering() {
-		a.queue.dropMarkedAI(a.excludesItem)
+		a.queue.dropExcluded(a.playbackExcludes)
 	}
 	clear(a.scrobble.queued) // the queue they were added to is gone
 	a.learnCredits(tracks...)
@@ -174,7 +180,7 @@ func (a *app) startTrack(item youtube.MusicItem, automatic bool) {
 	a.aiCheck.stop()
 	a.stream.stop()
 	startAt, changed := a.enterTrack(item, automatic)
-	if a.checkAIBeforePlay(item, startAt, changed) {
+	if a.checkFiltersBeforePlay(item, startAt, changed) {
 		return
 	}
 	a.startTrackNow(item, startAt, changed)

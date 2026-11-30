@@ -112,10 +112,11 @@ func (a *app) restorePlayback(path string) {
 		return
 	}
 	a.queue.restore(s)
-	if a.filtering() {
-		a.queue.dropMarkedAI(a.excludesItem)
-	}
 	item := a.queue.current()
+	a.podcastQueue = item.IsEpisode()
+	if a.filtering() {
+		a.queue.dropExcluded(a.playbackExcludes)
+	}
 	a.current = item
 	a.total = parseDuration(item.Duration)
 	position := s.Position
